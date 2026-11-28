@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,100..900;1,9..144,100..900&family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=Jost:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&family=Fraunces:ital,opsz,wght@0,9..144,100..900;1,9..144,100..900&family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=Jost:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet">        
+    <title>Mood Diary</title>
+    <link rel="stylesheet" href="css/styles.css">
+    
+</head>
+<body>
+    <div class="page-app">
+    <header>
+        <div class="header-description">
+        <h1>Mood Diary</h1>
+        <p>A little space for how you feel.</p>
+        </div>
+        <div class="button-box">
+        <button id="today-button">How was today?</button>
+        </div>
+    </header>
+    <main>
+        <div class="month-header">
+        <h2 id="month-title"></h2>
+        <div class="month-button">
+        <button id="previous-month" aria-label="previous month"><img src="/img/Vector (1).svg" alt="previous-month"></button>
+        <button id="next-month" aria-label="next month"><img src="img/Vector (4).svg" alt="next-month"></button>
+        </div>
+        </div>
+        <p id="month-summary"></p>
+
+        <div id="error-banner" class="" aria-live="polite">
+            <p id="error-message">We couldn't load this month. Check your connection and try again.</p>
+            <button id="retry-button">Try again</button>
+        </div>
+
+        <div id="weekday-row">
+        </div>
+
+        <div id="calendar-grid">
+        </div>
+
+
+        <ul id="mood-legend">
+            <li> <span class="bullet mood-1" data-mood="1"></span>😞 1 Rough</li>
+            <li> <span class="bullet mood-2" data-mood="2"></span>🙁 2 Low</li>
+            <li> <span class="bullet mood-3" data-mood="3"></span>😐 3 Okay</li>
+            <li> <span class="bullet mood-4" data-mood="4"></span>🙂 4 Good</li>
+            <li> <span class="bullet mood-5" data-mood="5"></span>😄 5 Great</li>
+        </ul>
+
+        <div id="loading" class="">Loading your month...</div>
+
+    </main>
+
+    <div id="drawer-overlay" class="overlay"></div>
+        <aside id="entry-drawer" class="drawer" role="dialog" aria-labelledby="drawer-title">
+            <button id="close-drawer" aria-label="close"> <img src="/img/x.svg" alt=""></button>
+            <h2 id="drawer-title"></h2>
+            <p id="drawer-description">How did this day feel?</p>
+            <form id="entry-form" class="">
+                <fieldset id="mood-options">
+                    <legend>Your mood</legend>
+                  <div class="mood-selection">
+                    <button class="mood-selection-button choose--mood-1" data-mood="1" type="button" aria-label="Rough">😞<span>Rough</span></button>
+                    <button class="mood-selection-button choose--mood-2" data-mood="2" type="button" aria-label="Low">🙁<span>Low</span></button>
+                    <button class="mood-selection-button choose--mood-3" data-mood="3" type="button" aria-label="Okay">😐<span>Okay</span></button>
+                    <button class="mood-selection-button choose--mood-4" data-mood="4" type="button" aria-label="Good">🙂<span>Good</span></button>
+                    <button class="mood-selection-button choose--mood-5" data-mood="5" type="button" aria-label="Great">😄<span>Great</span></button>
+                  </div>
+                  <p class="error-mood " id="mood-error" aria-live="polite">Pick a mood before saving.</p>
+                </fieldset>
+                <label for="note-input" class="note-input"> Anything you want to remember?
+                    <span class="optional">(optional)</span>
+                </label>
+                <textarea 
+                    name="comment" 
+                    id="note-input"
+                    placeholder="A few words about your day"
+                    maxlength="500"
+                    ></textarea>
+                <div id="counter">
+                <span id="note-counter">
+                    0 / 500
+                </span>
+                <p>A little reflection, just for you.</p>
+                </div>
+                <div id="form-errors" aria-live="polite"></div>
+        <div class="drawer-buttons">
+        <button id="cancel-button" type="button">Cancel</button>
+        <button id="save-button" type="submit"> <span id="save-spinner" aria-hidden="true"></span><span id="save-label">Save Entry</span></button>
+        </div>
+            </form>
+        </aside> 
+
+    <div id="toast" class="toast" aria-live="polite" role="status">Entry saved</div>
+    
+    <footer>
+        <p>One day at a time. Every feeling belongs here.</p>
+    </footer>
+    </div>
+        <script type="module" src="js/main.js"></script>
+</body>
+</html>

@@ -10,7 +10,6 @@ const createApiError = (status, code, message) => {
 
 }
 
-
 const request = async (path, options = {}) => { // {}si no llega options usa un objeto vacío 
     const apiUrl = `${API_BASE_URL}${path}`
 

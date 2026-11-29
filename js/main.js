@@ -6,6 +6,10 @@ import {getVisibleMonth, setVisibleMonth, setMonthEntries} from "./state.js";
 import { renderWeekdayRow, renderMonthHeader, renderCalendar} from "./calendar.js";
 import { getElement } from "./dom.js";
 
+import { updateEntry } from "./api.js";
+
+const entry = await updateEntry("2026-11-29", 5, "Cambiada desde mi app");
+console.log(entry);
 
 const handleDayClick = (dateKey) => {
     if (isFutureDate(dateKey)){
@@ -54,4 +58,7 @@ const init = () => {
     renderApp()
 }
 
+
+
 init()
+

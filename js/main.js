@@ -1,13 +1,17 @@
 
-import {isFutureDate, shiftMonth} from "./dates.js";
+import {isFutureDate, shiftMonth, toMonthKey} from "./dates.js";
 
-import {getVisibleMonth, setVisibleMonth, setMonthEntries} from "./state.js";
+import {getVisibleMonth, setVisibleMonth, setMonthEntries, setMoods} from "./state.js";
 
 import { renderWeekdayRow, renderMonthHeader, renderCalendar} from "./calendar.js";
+
 import { getElement } from "./dom.js";
 
+import { fetchMoods, fetchMonthEntries } from "./api.js";
+
 import { renderMonthSummary} from "./summary.js";
-renderMonthSummary();
+
+
 
 
 const handleDayClick = (dateKey) => {
@@ -22,6 +26,7 @@ const renderApp = () => {
 
     renderMonthHeader()
     renderCalendar(handleDayClick)
+    renderMonthSummary();
 }
 
 const handlePreviousMonthClick = () => {
@@ -32,6 +37,7 @@ const handlePreviousMonthClick = () => {
     setVisibleMonth(previousMonth.year, previousMonth.monthIndex)
     setMonthEntries([])
     renderApp()
+    loadVisibleMonth()
 }
 
 const handleNextMonthClick = () => {
@@ -41,7 +47,8 @@ const handleNextMonthClick = () => {
 
     setVisibleMonth(previousMonth.year, previousMonth.monthIndex)
     setMonthEntries([])
-    renderApp() 
+    renderApp()
+    loadVisibleMonth()
 }
 
 const bindEvents = () => {
@@ -51,11 +58,31 @@ const bindEvents = () => {
 
 }
 
+const loadInitialData = async () => {
+
+    const {year, monthIndex} = getVisibleMonth()
+    const monthKey = toMonthKey(year, monthIndex)
+
+    const [moods, entries] = await Promise.all([fetchMoods(), fetchMonthEntries(monthKey)])
+    setMoods(moods)
+    setMonthEntries(entries)
+    renderApp()
+}
+
+const loadVisibleMonth = async () => {
+    const {year, monthIndex} = getVisibleMonth()
+    const monthKey = toMonthKey(year, monthIndex)
+    const entries = await fetchMonthEntries(monthKey)
+    setMonthEntries(entries)
+    renderApp()
+}
+
 
 const init = () => {
     bindEvents()
     renderWeekdayRow()
     renderApp()
+    loadInitialData()
 }
 
 

@@ -1,6 +1,6 @@
 import { getElement, createElement} from "./dom.js"
 import { formatLongDate } from "./dates.js"
-import { setSelectedDate , getMoods} from "./state.js"
+import { setSelectedDate , getMoods, getEntry} from "./state.js"
 import { clearElement } from "./dom.js"
 import { NOTE_MAX_LENGTH } from "./config.js"
 
@@ -23,13 +23,27 @@ export const openEntryDrawer = (dateKey) => {
     const drawerOverlay = getElement("#drawer-overlay")
     drawerOverlay.classList.add("is-open")
 
-    renderMoodOptions(null)
-
     const noteInput = getElement("#note-input")
-    noteInput.value = ""
-    updateNoteCounter()
 
+    const entry = getEntry(dateKey)
+    const selectedMood = entry ? entry.mood : null
+
+    const noteText = entry ? entry.note : ""
+
+    noteInput.value = noteText
+
+    renderMoodOptions(selectedMood)
+
+    updateNoteCounter()
     clearFormErrors()
+
+    const buttonText = entry ? "Update entry" : "Save entry"
+    const saveLabel = getElement("#save-label")
+
+    saveLabel.textContent = buttonText
+
+    const saveButton = getElement("#save-button")
+    saveButton.setAttribute("data-mode", entry ? "edit" : "add")
 }
 
 export const closeEntryDrawer = () => {
@@ -174,8 +188,12 @@ export const setSaving = (isSaving) => {
     saveSpinner.classList.toggle("spinner", isSaving)
 
     const saveLabel = getElement("#save-label")
-    saveLabel.textContent = isSaving ? "Saving…" : "Save entry"
+    const mode = saveButton.getAttribute("data-mode")
+    const idleText = mode === "edit" ? "Update entry" : "Save entry"
+
+    saveLabel.textContent = isSaving ? "Saving…" : idleText
 }
 
+window.setSaving = setSaving
 
 

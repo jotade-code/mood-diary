@@ -1,13 +1,13 @@
 
 import {isFutureDate, shiftMonth, toMonthKey} from "./dates.js";
 
-import {getVisibleMonth, setVisibleMonth, setMonthEntries, setMoods, setSelectedDate, saveEntryInState, getSelectedDate} from "./state.js";
+import {getVisibleMonth, setVisibleMonth, setMonthEntries, setMoods, setSelectedDate, saveEntryInState, getSelectedDate, hasEntry} from "./state.js";
 
 import { renderWeekdayRow, renderMonthHeader, renderCalendar} from "./calendar.js";
 
 import { getElement } from "./dom.js";
 
-import { fetchMoods, fetchMonthEntries, createEntry } from "./api.js";
+import { fetchMoods, fetchMonthEntries, createEntry, updateEntry } from "./api.js";
 
 import { renderMonthSummary} from "./summary.js";
 
@@ -85,7 +85,12 @@ const handleEntrySubmit = async (values) => {
     setSaving(true)
 
     try {
-        const entry = await createEntry(dateKey, values.mood, values.note)
+        let entry 
+        if(hasEntry(dateKey)){
+            entry = await updateEntry(dateKey, values.mood, values.note)
+        } else{
+            entry = await createEntry(dateKey, values.mood, values.note)
+        }
         saveEntryInState(entry)
         renderApp()
         closeEntryDrawer()

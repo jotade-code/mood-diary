@@ -1,24 +1,25 @@
 
 import {isFutureDate, shiftMonth, toMonthKey} from "./dates.js";
 
-import {getVisibleMonth, setVisibleMonth, setMonthEntries, setMoods} from "./state.js";
+import {getVisibleMonth, setVisibleMonth, setMonthEntries, setMoods, setSelectedDate, saveEntryInState, getSelectedDate} from "./state.js";
 
 import { renderWeekdayRow, renderMonthHeader, renderCalendar} from "./calendar.js";
 
 import { getElement } from "./dom.js";
 
-import { fetchMoods, fetchMonthEntries } from "./api.js";
+import { fetchMoods, fetchMonthEntries, createEntry } from "./api.js";
 
 import { renderMonthSummary} from "./summary.js";
 
-
+import { openEntryDrawer, bindEntryDrawer, renderMoodOptions, setSaving, closeEntryDrawer} from "./entry-drawer.js";
 
 
 const handleDayClick = (dateKey) => {
     if (isFutureDate(dateKey)){
         return 
     }
-    console.log(`click en ${dateKey}`)
+    setSelectedDate(dateKey)
+    openEntryDrawer(dateKey)
 }
 
 
@@ -27,6 +28,7 @@ const renderApp = () => {
     renderMonthHeader()
     renderCalendar(handleDayClick)
     renderMonthSummary();
+    renderMoodOptions()
 }
 
 const handlePreviousMonthClick = () => {
@@ -55,7 +57,7 @@ const bindEvents = () => {
 
     getElement("#previous-month").addEventListener("click", handlePreviousMonthClick)
     getElement("#next-month").addEventListener("click", handleNextMonthClick)
-
+    bindEntryDrawer(handleEntrySubmit)
 }
 
 const loadInitialData = async () => {
@@ -77,6 +79,22 @@ const loadVisibleMonth = async () => {
     renderApp()
 }
 
+const handleEntrySubmit = async (values) => {
+
+    const dateKey = getSelectedDate()
+    setSaving(true)
+
+    try {
+        const entry = await createEntry(dateKey, values.mood, values.note)
+        saveEntryInState(entry)
+        renderApp()
+        closeEntryDrawer()
+    } catch (error) {
+        console.log(error)
+    } finally {
+        setSaving(false)
+    }
+}
 
 const init = () => {
     bindEvents()

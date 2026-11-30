@@ -216,6 +216,14 @@ header p{
     box-shadow: var(--shadow-card);
 }
 
+#next-month:disabled{
+    cursor: not-allowed;
+    background-color: var(--color-surface-muted);
+}
+
+#next-month:disabled img{
+    opacity: 0.5;
+}
 
 #weekday-row{
     display: grid;

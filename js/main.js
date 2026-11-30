@@ -1,5 +1,5 @@
 
-import {isFutureDate, shiftMonth, toMonthKey} from "./dates.js";
+import {getTodayKey, isFutureDate, parseDateKey, shiftMonth, toMonthKey} from "./dates.js";
 
 import {getVisibleMonth, setVisibleMonth, setMonthEntries, setMoods, setSelectedDate, saveEntryInState, getSelectedDate, hasEntry} from "./state.js";
 
@@ -22,6 +22,19 @@ const handleDayClick = (dateKey) => {
     openEntryDrawer(dateKey)
 }
 
+const handleTodayClick = () => {
+
+    const todayKey = getTodayKey()
+
+    const {year, monthIndex} = parseDateKey(todayKey)
+
+    setVisibleMonth(year, monthIndex)
+    setMonthEntries([])
+    renderApp()
+
+    loadVisibleMonth()
+    handleDayClick(todayKey)
+}
 
 const renderApp = () => {
 
@@ -58,6 +71,8 @@ const bindEvents = () => {
     getElement("#previous-month").addEventListener("click", handlePreviousMonthClick)
     getElement("#next-month").addEventListener("click", handleNextMonthClick)
     bindEntryDrawer(handleEntrySubmit)
+
+    getElement("#today-button").addEventListener("click", handleTodayClick)
 }
 
 const loadInitialData = async () => {

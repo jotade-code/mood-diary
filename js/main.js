@@ -11,7 +11,9 @@ import { fetchMoods, fetchMonthEntries, createEntry, updateEntry } from "./api.j
 
 import { renderMonthSummary} from "./summary.js";
 
-import { openEntryDrawer, bindEntryDrawer, renderMoodOptions, setSaving, closeEntryDrawer} from "./entry-drawer.js";
+import { openEntryDrawer, bindEntryDrawer, renderMoodOptions, setSaving, closeEntryDrawer, showFormErrors} from "./entry-drawer.js";
+
+import { getErrorMessage, setLoading, showErrorBanner, hideErrorBanner, showToast } from "./feedback.js";
 
 
 const handleDayClick = (dateKey) => {
@@ -80,18 +82,39 @@ const loadInitialData = async () => {
     const {year, monthIndex} = getVisibleMonth()
     const monthKey = toMonthKey(year, monthIndex)
 
-    const [moods, entries] = await Promise.all([fetchMoods(), fetchMonthEntries(monthKey)])
-    setMoods(moods)
-    setMonthEntries(entries)
-    renderApp()
+    hideErrorBanner()
+    setLoading(true)
+
+    try {
+        const [moods, entries] = await Promise.all([fetchMoods(), fetchMonthEntries(monthKey)])
+        setMoods(moods)
+        setMonthEntries(entries)
+        renderApp()      
+    } catch (error) {
+        showErrorBanner(getErrorMessage(error), loadInitialData)
+    } finally{
+        setLoading(false)
+    }
+
 }
 
 const loadVisibleMonth = async () => {
     const {year, monthIndex} = getVisibleMonth()
     const monthKey = toMonthKey(year, monthIndex)
-    const entries = await fetchMonthEntries(monthKey)
-    setMonthEntries(entries)
-    renderApp()
+
+    hideErrorBanner()
+    setLoading(true)
+
+    try {
+        const entries = await fetchMonthEntries(monthKey)
+        setMonthEntries(entries)
+        renderApp()        
+    } catch (error) {
+        showErrorBanner(getErrorMessage(error), loadVisibleMonth)        
+    } finally{
+        setLoading(false)
+    }
+
 }
 
 const handleEntrySubmit = async (values) => {
@@ -109,8 +132,9 @@ const handleEntrySubmit = async (values) => {
         saveEntryInState(entry)
         renderApp()
         closeEntryDrawer()
+        showToast("Entry saved")
     } catch (error) {
-        console.log(error)
+        showFormErrors([getErrorMessage(error)])
     } finally {
         setSaving(false)
     }

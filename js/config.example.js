@@ -1,8 +1,8 @@
 export const WEEKDAY_LABELS = ["MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN"]
 
-export const API_BASE_URL = "https://TU-DIRECCION/v1"
+export const API_BASE_URL = "https://my-url/v1"
 
-export const API_KEY = "TU-CLAVE"
+export const API_KEY = "key"
 
 export const NOTE_MAX_LENGTH = 500
 

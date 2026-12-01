@@ -16,6 +16,8 @@ import { openEntryDrawer, bindEntryDrawer, renderMoodOptions, setSaving, closeEn
 import { getErrorMessage, setLoading, showErrorBanner, hideErrorBanner, showToast } from "./feedback.js";
 
 
+    let latestRequestId = 0
+
 const handleDayClick = (dateKey) => {
     if (isFutureDate(dateKey)){
         return 
@@ -60,9 +62,9 @@ const handlePreviousMonthClick = () => {
 const handleNextMonthClick = () => {
     const {year, monthIndex} = getVisibleMonth()
 
-    const previousMonth = shiftMonth(year, monthIndex, 1)
+    const nextMonth = shiftMonth(year, monthIndex, 1)
 
-    setVisibleMonth(previousMonth.year, previousMonth.monthIndex)
+    setVisibleMonth(nextMonth.year, nextMonth.monthIndex)
     setMonthEntries([])
     renderApp()
     loadVisibleMonth()
@@ -99,6 +101,10 @@ const loadInitialData = async () => {
 }
 
 const loadVisibleMonth = async () => {
+
+    latestRequestId = latestRequestId + 1
+    const myRequestId = latestRequestId
+
     const {year, monthIndex} = getVisibleMonth()
     const monthKey = toMonthKey(year, monthIndex)
 
@@ -107,12 +113,18 @@ const loadVisibleMonth = async () => {
 
     try {
         const entries = await fetchMonthEntries(monthKey)
+        if(myRequestId !== latestRequestId){
+            return
+        }
         setMonthEntries(entries)
         renderApp()        
     } catch (error) {
-        showErrorBanner(getErrorMessage(error), loadVisibleMonth)        
+        showErrorBanner(getErrorMessage(error), loadVisibleMonth)
+        return        
     } finally{
-        setLoading(false)
+        if(myRequestId === latestRequestId){
+            setLoading(false)
+        }
     }
 
 }

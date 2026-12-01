@@ -13,14 +13,14 @@ STEPS:
 
 Each modules has one job:
 
-· main.js i the conductor who listens to the click and connects the other modules.
-· api.js is the eonly module that talks to the API
-· state.js keeps the data of the app
+main.js i the conductor who listens to the click and connects the other modules.
+api.js is the eonly module that talks to the API
+state.js keeps the data of the app
 
 When something happens, main.js asks api.js for the data, saves it and sate.js and draws the screen again.
 
-· calendar.js, summary.js and entry-drawer.js only read from the state and draw 
-· dates.js does the date calculations, and dom.js has small helpers to find and create elements.
+calendar.js, summary.js and entry-drawer.js only read from the state and draw 
+dates.js does the date calculations, and dom.js has small helpers to find and create elements.
 
 ## DEBUGGING NOTES
 

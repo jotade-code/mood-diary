@@ -1,6 +1,6 @@
-import { getElement, createElement} from "./dom.js"
+import { getElement, createElement } from "./dom.js"
 import { formatLongDate } from "./dates.js"
-import { setSelectedDate , getMoods, getEntry} from "./state.js"
+import { setSelectedDate, getMoods, getEntry } from "./state.js"
 import { clearElement } from "./dom.js"
 import { NOTE_MAX_LENGTH } from "./config.js"
 
@@ -11,10 +11,10 @@ export const isDrawerOpen = () => {
     return entryDrawer.classList.contains("is-open")
 }
 
+
 export const openEntryDrawer = (dateKey) => {
 
     const drawerTitle = getElement("#drawer-title")
-
     drawerTitle.textContent = formatLongDate(dateKey)
 
     const entryDrawer = getElement("#entry-drawer")
@@ -33,13 +33,12 @@ export const openEntryDrawer = (dateKey) => {
     noteInput.value = noteText
 
     renderMoodOptions(selectedMood)
-
     updateNoteCounter()
     clearFormErrors()
 
     const buttonText = entry ? "Update entry" : "Save entry"
-    const saveLabel = getElement("#save-label")
 
+    const saveLabel = getElement("#save-label")
     saveLabel.textContent = buttonText
 
     const saveButton = getElement("#save-button")
@@ -64,10 +63,14 @@ export const bindEntryDrawer = (onSubmit) => {
     closeDrawer.addEventListener("click", () => closeEntryDrawer())
 
     const drawerOverlay = getElement("#drawer-overlay")
-    drawerOverlay.addEventListener("click",  () => closeEntryDrawer())
+    drawerOverlay.addEventListener("click", () => closeEntryDrawer())
 
     document.addEventListener("keydown", (event) => {
-        if(event.key === "Escape" && isDrawerOpen()){
+        if (event.key === "Escape" && isDrawerOpen()) {
+            closeEntryDrawer()
+        }
+
+        if (event.key === "Enter" && isDrawerOpen()) {
             closeEntryDrawer()
         }
     })
@@ -80,9 +83,9 @@ export const bindEntryDrawer = (onSubmit) => {
         event.preventDefault()
         const values = readFormValues()
         const errors = validateFormValues(values)
-        if(errors.length > 0){
+        if (errors.length > 0) {
             showFormErrors(errors)
-            return
+            return //muere
         }
 
         clearFormErrors()
@@ -95,25 +98,25 @@ const createMoodOption = (mood, isSelected) => {
     const button = createElement("button", "", mood.emoji, createElement("span", "", mood.label))
 
     button.classList.add("mood-selection-button", `choose--mood-${mood.value}`)
-    if(isSelected){
+    if (isSelected) {
         button.classList.add("mood-selection-button--selected")
     }
 
     button.addEventListener("click", () => {
 
-    const allButtons = document.querySelectorAll(".mood-selection-button")
-    allButtons.forEach((eachButton) => eachButton.classList.remove("mood-selection-button--selected"))
+        const allButtons = document.querySelectorAll(".mood-selection-button") //PREGUNTAR
+        allButtons.forEach((eachButton) => eachButton.classList.remove("mood-selection-button--selected"))
 
-    button.classList.add("mood-selection-button--selected")
+        button.classList.add("mood-selection-button--selected")
 
     })
 
-    button.setAttribute("type", "button")
+    button.setAttribute("type", "button") //PREGUNTAR
     button.setAttribute("aria-label", mood.label)
     button.setAttribute("data-mood", mood.value)
 
     return button
-    
+
 }
 
 export const renderMoodOptions = (selectedValue) => {
@@ -139,23 +142,23 @@ export const readFormValues = () => {
     const moodButtonSelected = document.querySelector(".mood-selection-button--selected")
 
     let mood = null
-    if(moodButtonSelected){
-       mood= Number(moodButtonSelected.dataset.mood)
+    if (moodButtonSelected) {
+        mood = Number(moodButtonSelected.dataset.mood)
     }
 
     const note = getElement("#note-input").value.trim()
-    return {mood: mood, note: note}
+    return { mood: mood, note: note }
 }
 
 export const validateFormValues = (values) => {
 
     const errors = []
 
-    if(values.mood === null){
+    if (values.mood === null) {
         errors.push("Pick a mood before saving.")
     }
 
-    if(values.note.length > NOTE_MAX_LENGTH){
+    if (values.note.length > NOTE_MAX_LENGTH) {
         errors.push("The note can't be longer than 500 characters.")
     }
 
@@ -194,6 +197,5 @@ export const setSaving = (isSaving) => {
     saveLabel.textContent = isSaving ? "Saving…" : idleText
 }
 
-window.setSaving = setSaving
 
 

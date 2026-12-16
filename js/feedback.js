@@ -11,29 +11,28 @@ export const setLoading = (isLoading) => {
 }
 
 
-
 export const getErrorMessage = (error) => {
 
-    if(error.status === 0){
+    if (error.status === 0) {
         return `No internet connection. Check it and try again.`
     }
-    if(error.status === 401){
+    if (error.status === 401) {
         return `Your API key is not valid.`
     }
-    if(error.status === 404){
+    if (error.status === 404) {
         return `We couldn't find that entry`
     }
-    if(error.status === 409){
+    if (error.status === 409) {
         return `This entry already exists.`
     }
-    if(error.status === 400){
+    if (error.status === 400) {
         return `No valid data: ${error.message}.`
     }
-    if(error.status >= 500 ){
+    if (error.status >= 500) {
         return `The server is failing.`
     }
 
-        return `Something went wrong. Please try again.`
+    return `Something went wrong. Please try again.`
 }
 
 
@@ -54,7 +53,8 @@ export const showErrorBanner = (message, onRetry) => {
     const retryButton = getElement("#retry-button")
     retryButton.onclick = () => {
         hideErrorBanner()
-        onRetry()}
+        onRetry()
+    } //PREGUNTAR 
 }
 
 export const showToast = (message) => {
@@ -68,4 +68,3 @@ export const showToast = (message) => {
     }, TOAST_DURATION_MS);
 }
 
-window.showToast = showToast

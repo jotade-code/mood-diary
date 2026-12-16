@@ -4,24 +4,24 @@ import { getElement } from "./dom.js"
 export const calculateMonthSummary = (entries) => {
 
     const count = entries.length
-    if(count === 0){
-        return { count: 0, average: null}
+    if (count === 0) {
+        return { count: 0, average: null }
     }
     const totalMood = entries.reduce((total, entry) => total + entry.mood, 0)
 
-    const average = totalMood/count
-    return  {count: count, average: average}
+    const average = totalMood / count
+    return { count: count, average: average }
 }
 
 export const renderMonthSummary = () => {
 
-    const {count, average} = calculateMonthSummary(getAllEntries())
+    const { count, average } = calculateMonthSummary(getAllEntries())
 
     const monthSummary = getElement("#month-summary")
-    if(count === 0){
+    if (count === 0) {
         monthSummary.textContent = "No entries yet this month"
-    } else{
+    } else {
         monthSummary.textContent = `${count} entries · Average ${average.toFixed(1)}`
     }
-
 }
+

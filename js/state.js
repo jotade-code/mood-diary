@@ -4,12 +4,15 @@ let visibleMonth = new Date().getMonth()
 
 let allMoods = []
 
+
 const entriesMap = new Map()
 
 let selectedDateKey = null
 
+// --------------------- los animos ---------------------------------
+
 export const getVisibleMonth = () => {
-    return {year: visibleYear, monthIndex: visibleMonth}
+    return { year: visibleYear, monthIndex: visibleMonth }
 }
 
 export const setVisibleMonth = (year, monthIndex) => {
@@ -25,17 +28,20 @@ export const setMoods = (moods) => {
     allMoods = moods
 }
 
+
 export const getMoodByValue = (value) => {
-    return allMoods.find((mood) => 
+    return allMoods.find((mood) =>
         mood.value === value
     )
 }
 
+// -------------------------------- las entradas --------------------------------
+
 export const setMonthEntries = (entries) => {
-   entriesMap.clear()
-    entries.forEach((entry) => 
+    entriesMap.clear()
+    entries.forEach((entry) =>
         entriesMap.set(entry.date, entry)
-    )   
+    )
 }
 
 export const getEntry = (dateKey) => {
@@ -53,6 +59,9 @@ export const saveEntryInState = (entry) => {
 export const getAllEntries = () => {
     return [...entriesMap.values()]
 }
+
+
+//------------------------ dia elegido ------------------
 
 export const getSelectedDate = () => {
     return selectedDateKey

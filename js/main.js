@@ -1,26 +1,19 @@
 
-import {getTodayKey, isFutureDate, parseDateKey, shiftMonth, toMonthKey} from "./dates.js";
-
-import {getVisibleMonth, setVisibleMonth, setMonthEntries, setMoods, setSelectedDate, saveEntryInState, getSelectedDate, hasEntry} from "./state.js";
-
-import { renderWeekdayRow, renderMonthHeader, renderCalendar} from "./calendar.js";
-
+import { getTodayKey, isFutureDate, parseDateKey, shiftMonth, toMonthKey } from "./dates.js";
+import { getVisibleMonth, setVisibleMonth, setMonthEntries, setMoods, setSelectedDate, saveEntryInState, getSelectedDate, hasEntry } from "./state.js";
+import { renderWeekdayRow, renderMonthHeader, renderCalendar } from "./calendar.js";
 import { getElement } from "./dom.js";
-
 import { fetchMoods, fetchMonthEntries, createEntry, updateEntry } from "./api.js";
-
-import { renderMonthSummary} from "./summary.js";
-
-import { openEntryDrawer, bindEntryDrawer, renderMoodOptions, setSaving, closeEntryDrawer, showFormErrors} from "./entry-drawer.js";
-
+import { renderMonthSummary } from "./summary.js";
+import { openEntryDrawer, bindEntryDrawer, renderMoodOptions, setSaving, closeEntryDrawer, showFormErrors } from "./entry-drawer.js";
 import { getErrorMessage, setLoading, showErrorBanner, hideErrorBanner, showToast } from "./feedback.js";
 
 
-    let latestRequestId = 0
+let latestRequestId = 0
 
 const handleDayClick = (dateKey) => {
-    if (isFutureDate(dateKey)){
-        return 
+    if (isFutureDate(dateKey)) {
+        return
     }
     setSelectedDate(dateKey)
     openEntryDrawer(dateKey)
@@ -30,7 +23,7 @@ const handleTodayClick = () => {
 
     const todayKey = getTodayKey()
 
-    const {year, monthIndex} = parseDateKey(todayKey)
+    const { year, monthIndex } = parseDateKey(todayKey)
 
     setVisibleMonth(year, monthIndex)
     setMonthEntries([])
@@ -49,7 +42,7 @@ const renderApp = () => {
 }
 
 const handlePreviousMonthClick = () => {
-    const {year, monthIndex} = getVisibleMonth()
+    const { year, monthIndex } = getVisibleMonth()
 
     const previousMonth = shiftMonth(year, monthIndex, -1)
 
@@ -60,7 +53,7 @@ const handlePreviousMonthClick = () => {
 }
 
 const handleNextMonthClick = () => {
-    const {year, monthIndex} = getVisibleMonth()
+    const { year, monthIndex } = getVisibleMonth()
 
     const nextMonth = shiftMonth(year, monthIndex, 1)
 
@@ -81,20 +74,20 @@ const bindEvents = () => {
 
 const loadInitialData = async () => {
 
-    const {year, monthIndex} = getVisibleMonth()
+    const { year, monthIndex } = getVisibleMonth()
     const monthKey = toMonthKey(year, monthIndex)
 
-    hideErrorBanner()
-    setLoading(true)
+    hideErrorBanner() // esconde un aviso viejo
+    setLoading(true) // enciende la carga
 
     try {
         const [moods, entries] = await Promise.all([fetchMoods(), fetchMonthEntries(monthKey)])
         setMoods(moods)
         setMonthEntries(entries)
-        renderApp()      
+        renderApp()
     } catch (error) {
         showErrorBanner(getErrorMessage(error), loadInitialData)
-    } finally{
+    } finally {
         setLoading(false)
     }
 
@@ -105,7 +98,7 @@ const loadVisibleMonth = async () => {
     latestRequestId = latestRequestId + 1
     const myRequestId = latestRequestId
 
-    const {year, monthIndex} = getVisibleMonth()
+    const { year, monthIndex } = getVisibleMonth()
     const monthKey = toMonthKey(year, monthIndex)
 
     hideErrorBanner()
@@ -113,16 +106,16 @@ const loadVisibleMonth = async () => {
 
     try {
         const entries = await fetchMonthEntries(monthKey)
-        if(myRequestId !== latestRequestId){
+        if (myRequestId !== latestRequestId) {
             return
         }
         setMonthEntries(entries)
-        renderApp()        
+        renderApp()
     } catch (error) {
         showErrorBanner(getErrorMessage(error), loadVisibleMonth)
-        return        
-    } finally{
-        if(myRequestId === latestRequestId){
+        return
+    } finally {
+        if (myRequestId === latestRequestId) {
             setLoading(false)
         }
     }
@@ -135,10 +128,10 @@ const handleEntrySubmit = async (values) => {
     setSaving(true)
 
     try {
-        let entry 
-        if(hasEntry(dateKey)){
+        let entry
+        if (hasEntry(dateKey)) {
             entry = await updateEntry(dateKey, values.mood, values.note)
-        } else{
+        } else { // si no POST 
             entry = await createEntry(dateKey, values.mood, values.note)
         }
         saveEntryInState(entry)
@@ -158,8 +151,6 @@ const init = () => {
     renderApp()
     loadInitialData()
 }
-
-
 
 init()
 

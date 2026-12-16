@@ -1,4 +1,4 @@
-import { API_BASE_URL, API_KEY} from "./config.js";
+import { API_BASE_URL, API_KEY } from "./config.js";
 
 const createApiError = (status, code, message) => {
 
@@ -10,28 +10,29 @@ const createApiError = (status, code, message) => {
 
 }
 
-const request = async (path, options = {}) => { // {}si no llega options usa un objeto vacío 
+
+const request = async (path, options = {}) => {
     const apiUrl = `${API_BASE_URL}${path}`
 
-    let headers = {"x-api-key": API_KEY} //objeto
-    
-        if(options.body){
-            headers["Content-Type"] = "application/json"
-        }
-    let response 
+    let headers = { "x-api-key": API_KEY }
+    if (options.body) { // si hay body 
+        headers["Content-Type"] = "application/json"
+    }
+
+    let response
 
     try {
-        response = await fetch(apiUrl, {...options, headers: headers})
+        response = await fetch(apiUrl, { ...options, headers: headers })
     } catch (error) {
         throw createApiError(0, "NETWORK_ERROR", "Network error")
     }
 
-    if(!response.ok){
+    if (!response.ok) {
         const errorData = await (response.json())
-       throw createApiError(response.status, errorData.error.code, errorData.error.message)  
+        throw createApiError(response.status, errorData.error.code, errorData.error.message)
     }
 
-    if(response.status === 204){
+    if (response.status === 204) {
         return null
     }
 
@@ -52,12 +53,13 @@ export const fetchMonthEntries = async (monthKey) => {
 
 export const createEntry = async (dateKey, mood, note) => {
 
-    const data = await request("/entries", {method:"POST", body: JSON.stringify({date: dateKey, mood: mood, note: note})})
+    const data = await request("/entries", { method: "POST", body: JSON.stringify({ date: dateKey, mood: mood, note: note }) })
     return data
 }
 
 export const updateEntry = async (dateKey, mood, note) => {
 
-    const data = await request(`/entries/${dateKey}`, {method:"PUT", body: JSON.stringify({mood: mood, note: note})})
+    const data = await request(`/entries/${dateKey}`, { method: "PUT", body: JSON.stringify({ mood: mood, note: note }) })
     return data
 }
+
